@@ -27,6 +27,20 @@
         android:textColor="@color/texto_secundario"
         android:textSize="13sp" />
 
+    <!-- Quantidade em estoque no sistema (coluna ESTOQUE da planilha
+         semanal). Escondida quando o catálogo não tem a coluna ou o
+         produto veio sem quantidade. -->
+    <TextView
+        android:id="@+id/txtEstoque"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Estoque no sistema: 0"
+        android:textColor="@color/azul_claro"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="wrap_content"

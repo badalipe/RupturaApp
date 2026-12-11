@@ -284,7 +284,8 @@ class MainActivity : AppCompatActivity() {
             comprador = produto.comprador,
             ean = produto.ean,
             status = null,
-            manual = false
+            manual = false,
+            estoque = produto.estoque
         )
         adicionarItem(novo)
         edtBusca.setText("")
@@ -448,7 +449,8 @@ class MainActivity : AppCompatActivity() {
             val p = lista[position]
             holder.descricao.text = p.descricao.trim()
             holder.detalhe.text = "Cód. ${p.codigo} · ${p.comprador}" +
-                if (p.ean.isBlank()) " · sem EAN" else " · EAN ${p.ean}"
+                (if (p.ean.isBlank()) " · sem EAN" else " · EAN ${p.ean}") +
+                (formatarEstoque(p.estoque)?.let { " · Estoque: $it" } ?: "")
             holder.itemView.setOnClickListener { onClique(p) }
         }
 
@@ -464,6 +466,7 @@ class MainActivity : AppCompatActivity() {
         class VH(v: View) : RecyclerView.ViewHolder(v) {
             val descricao: TextView = v.findViewById(R.id.txtDescricao)
             val detalhe: TextView = v.findViewById(R.id.txtDetalhe)
+            val estoque: TextView = v.findViewById(R.id.txtEstoque)
             val status: TextView = v.findViewById(R.id.txtStatus)
         }
 
@@ -481,6 +484,13 @@ class MainActivity : AppCompatActivity() {
             } else {
                 "Cód. ${item.codigo} · ${item.comprador}" +
                     if (item.ean.isBlank()) " · sem EAN" else " · EAN ${item.ean}"
+            }
+            val estoque = formatarEstoque(item.estoque)
+            if (estoque != null) {
+                holder.estoque.text = "Estoque no sistema: $estoque"
+                holder.estoque.visibility = View.VISIBLE
+            } else {
+                holder.estoque.visibility = View.GONE
             }
             val status = item.status
             if (status.isNullOrBlank()) {

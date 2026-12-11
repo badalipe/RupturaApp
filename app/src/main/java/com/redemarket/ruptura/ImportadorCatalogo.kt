@@ -17,7 +17,12 @@ import java.util.zip.ZipInputStream
  *  usa a data de modificação do arquivo. */
 object ImportadorCatalogo {
 
-    data class Resultado(val total: Int, val versaoData: String, val origem: String)
+    data class Resultado(
+        val total: Int,
+        val versaoData: String,
+        val origem: String,
+        val comEstoque: Int
+    )
 
     fun importar(context: Context, uri: Uri): Result<Resultado> {
         return try {
@@ -52,20 +57,26 @@ object ImportadorCatalogo {
                 db.beginTransaction()
                 db.execSQL(
                     "CREATE TABLE produtos (codigo TEXT PRIMARY KEY, comprador TEXT NOT NULL," +
-                        " descricao TEXT NOT NULL, ean TEXT NOT NULL DEFAULT '', busca TEXT NOT NULL)"
+                        " descricao TEXT NOT NULL, ean TEXT NOT NULL DEFAULT ''," +
+                        " busca TEXT NOT NULL, estoque TEXT)"
                 )
                 db.execSQL("CREATE INDEX idx_produtos_busca ON produtos(busca)")
                 db.execSQL("CREATE INDEX idx_produtos_ean ON produtos(ean)")
                 db.execSQL("CREATE TABLE catalogo_info (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)")
                 val stmt = db.compileStatement(
-                    "INSERT INTO produtos VALUES (?,?,?,?,?)"
+                    "INSERT INTO produtos VALUES (?,?,?,?,?,?)"
                 )
-                produtos.forEach { (codigo, comprador, descricao, ean) ->
-                    stmt.bindString(1, codigo)
-                    stmt.bindString(2, comprador)
-                    stmt.bindString(3, descricao)
-                    stmt.bindString(4, ean)
-                    stmt.bindString(5, normalizar(descricao))
+                produtos.forEach { produto ->
+                    stmt.bindString(1, produto.codigo)
+                    stmt.bindString(2, produto.comprador)
+                    stmt.bindString(3, produto.descricao)
+                    stmt.bindString(4, produto.ean)
+                    stmt.bindString(5, normalizar(produto.descricao))
+                    if (produto.estoque != null) {
+                        stmt.bindString(6, produto.estoque)
+                    } else {
+                        stmt.bindNull(6)
+                    }
                     stmt.executeInsert()
                     stmt.clearBindings()
                 }
@@ -75,7 +86,8 @@ object ImportadorCatalogo {
                 listOf(
                     "versao_data" to versaoData,
                     "origem" to origem,
-                    "total" to produtos.size.toString()
+                    "total" to produtos.size.toString(),
+                    "com_estoque" to produtos.count { it.estoque != null }.toString()
                 ).forEach { (k, v) ->
                     info.bindString(1, k)
                     info.bindString(2, v)
@@ -94,16 +106,28 @@ object ImportadorCatalogo {
                 )
             }
             temp.delete()
-            Result.success(Resultado(produtos.size, versaoData, origem))
+            Result.success(
+                Resultado(
+                    total = produtos.size,
+                    versaoData = versaoData,
+                    origem = origem,
+                    comEstoque = produtos.count { it.estoque != null }
+                )
+            )
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
     /** Lê a aba Planilha1 por streaming (XmlPullParser): o content.xml
-     *  tem ~10 MB e o DOM inteiro pesaria demais na memória do aparelho. */
+     *  tem ~10 MB e o DOM inteiro pesaria demais na memória do aparelho.
+     *
+     *  Colunas posicionais: 0=código interno, 1=comprador, 2=descrição,
+     *  3=EAN. A quantidade em estoque (v1.0.6) vem de uma coluna extra
+     *  detectada por [detectarColunaEstoque] — a planilha atual não tem
+     *  essa coluna e importa igual, com estoque null para todos. */
     private fun lerPlanilha1(bytes: ByteArray): List<ProdutoBruto> {
-        val produtos = ArrayList<ProdutoBruto>()
+        val linhas = ArrayList<List<String>>()
         val parser = Xml.newPullParser().apply {
             setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
             setInput(bytes.inputStream(), "UTF-8")
@@ -144,17 +168,7 @@ object ImportadorCatalogo {
                         emCelula = false
                     }
                     "table-row" -> if (emLinha) {
-                        val codigo = celulas.getOrNull(0)?.trim().orEmpty()
-                        if (codigo.isNotEmpty()) {
-                            produtos.add(
-                                ProdutoBruto(
-                                    codigo = codigo,
-                                    comprador = celulas.getOrNull(1)?.trim().orEmpty(),
-                                    descricao = celulas.getOrNull(2)?.trim().orEmpty(),
-                                    ean = celulas.getOrNull(3)?.trim().orEmpty()
-                                )
-                            )
-                        }
+                        linhas.add(celulas)
                         emLinha = false
                     }
                     "table" -> if (tabelaAtual == "Planilha1") break
@@ -162,14 +176,91 @@ object ImportadorCatalogo {
             }
             evento = parser.next()
         }
+
+        val deteccao = detectarColunaEstoque(linhas)
+        val produtos = ArrayList<ProdutoBruto>()
+        linhas.forEachIndexed { indice, linha ->
+            if (indice == deteccao.linhaCabecalho) return@forEachIndexed
+            val codigo = linha.getOrNull(0)?.trim().orEmpty()
+            if (codigo.isEmpty()) return@forEachIndexed
+            produtos.add(
+                ProdutoBruto(
+                    codigo = codigo,
+                    comprador = linha.getOrNull(1)?.trim().orEmpty(),
+                    descricao = linha.getOrNull(2)?.trim().orEmpty(),
+                    ean = linha.getOrNull(3)?.trim().orEmpty(),
+                    estoque = deteccao.coluna?.let { estoqueValido(linha.getOrNull(it)) }
+                )
+            )
+        }
         return produtos
     }
+
+    private data class DeteccaoEstoque(val coluna: Int?, val linhaCabecalho: Int)
+
+    /** Acha a coluna da quantidade em estoque na Planilha1:
+     *  1. cabeçalho — alguma célula das primeiras linhas, a partir da
+     *     5ª coluna, casando com ESTOQUE/SALDO/QTD/QUANTIDADE (a linha
+     *     do cabeçalho é pulada na leitura dos produtos);
+     *  2. sem cabeçalho, a 5ª coluna (índice 4) quando os valores dela
+     *     forem numéricos na grande maioria das linhas de produto.
+     *  Sem nenhum dos dois, devolve coluna null (planilha sem estoque). */
+    private fun detectarColunaEstoque(linhas: List<List<String>>): DeteccaoEstoque {
+        val cabecalho = Regex("estoq|saldo|qtd|quant", RegexOption.IGNORE_CASE)
+        for ((indiceLinha, linha) in linhas.take(5).withIndex()) {
+            for (coluna in 4 until linha.size) {
+                if (cabecalho.containsMatchIn(semAcentos(linha[coluna]))) {
+                    return DeteccaoEstoque(coluna, indiceLinha)
+                }
+            }
+        }
+        var preenchidos = 0
+        var numericos = 0
+        for (linha in linhas) {
+            if (linha.getOrNull(0)?.trim().isNullOrEmpty()) continue
+            val valor = linha.getOrNull(4)?.trim().orEmpty()
+            if (valor.isEmpty()) continue
+            preenchidos++
+            if (estoqueValido(valor) != null) numericos++
+        }
+        val coluna = if (preenchidos > 0 && numericos * 5 >= preenchidos * 4) 4 else null
+        return DeteccaoEstoque(coluna, -1)
+    }
+
+    /** Valida e normaliza uma quantidade da planilha: aceita "12",
+     *  "12,5", "12.5", "1.234" (milhar pt-BR), negativos; vazio ou
+     *  texto devolve null. Guarda a forma canônica com ponto decimal
+     *  e sem zeros à toa ("12.5", "-3", "1234"). */
+    private fun estoqueValido(texto: String?): String? {
+        val limpo = texto?.trim().orEmpty()
+        if (limpo.isEmpty()) return null
+        val padrao = Regex("""^[+-]?(\d{1,3}(\.\d{3})+(,\d+)?|\d+([.,]\d+)?)$""")
+        if (!padrao.matches(limpo)) return null
+        val negativo = limpo.startsWith("-")
+        val semSinal = limpo.trimStart('+', '-')
+        val canonico = if (Regex("""^\d{1,3}(\.\d{3})+(,\d+)?$""").matches(semSinal)) {
+            semSinal.replace(".", "").replace(',', '.')
+        } else {
+            semSinal.replace(',', '.')
+        }
+        val partes = canonico.split(".")
+        val inteiro = partes[0].trimStart('0').ifEmpty { "0" }
+        val fracao = partes.getOrNull(1)?.trimEnd('0').orEmpty()
+        if (inteiro == "0" && fracao.isEmpty()) return "0"
+        val sinal = if (negativo) "-" else ""
+        return if (fracao.isEmpty()) "$sinal$inteiro" else "$sinal$inteiro.$fracao"
+    }
+
+    private fun semAcentos(s: String): String =
+        Normalizer.normalize(s, Normalizer.Form.NFD)
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
 
     private data class ProdutoBruto(
         val codigo: String,
         val comprador: String,
         val descricao: String,
-        val ean: String
+        val ean: String,
+        val estoque: String?
     )
 
     /** Mesma normalização de Busca.normalizar (duplicada aqui para o

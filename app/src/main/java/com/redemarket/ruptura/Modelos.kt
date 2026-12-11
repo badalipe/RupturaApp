@@ -15,6 +15,10 @@ data class ItemRuptura(
     val ean: String,
     var status: String?,
     val manual: Boolean,
+    // Quantidade em estoque no sistema, vinda da coluna ESTOQUE da
+    // planilha semanal (v1.0.6). Null = planilha sem a coluna, produto
+    // sem quantidade informada ou item manual.
+    val estoque: String? = null,
     val adicionadoEm: Long = System.currentTimeMillis()
 ) {
     /** Chave de duplicidade (RF08): código interno para item de catálogo,
@@ -33,3 +37,17 @@ data class RupturaGerada(
     val data: Long,
     val itens: Int
 )
+
+/** Formata a quantidade em estoque para exibição: inteiro sem casas
+ *  decimais ("12"), fração com vírgula ("12,5" — produto por kg).
+ *  Null/vazio devolve null (a interface esconde a linha). */
+fun formatarEstoque(bruto: String?): String? {
+    val limpo = bruto?.trim().orEmpty()
+    if (limpo.isEmpty()) return null
+    val numero = limpo.replace(',', '.').toDoubleOrNull() ?: return limpo
+    return if (numero == numero.toLong().toDouble()) {
+        numero.toLong().toString()
+    } else {
+        limpo.replace('.', ',').trimEnd('0').trimEnd(',')
+    }
+}

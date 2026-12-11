@@ -201,6 +201,7 @@ class RevisaoActivity : AppCompatActivity() {
         class VH(v: View) : RecyclerView.ViewHolder(v) {
             val descricao: TextView = v.findViewById(R.id.txtDescricao)
             val detalhe: TextView = v.findViewById(R.id.txtDetalhe)
+            val estoque: TextView = v.findViewById(R.id.txtEstoque)
             val status: TextView = v.findViewById(R.id.txtStatus)
         }
 
@@ -215,6 +216,13 @@ class RevisaoActivity : AppCompatActivity() {
             holder.descricao.text = item.descricao
             holder.detalhe.text = if (item.manual) "Item manual · sem código interno"
             else "Cód. ${item.codigo} · ${item.comprador}"
+            val estoque = formatarEstoque(item.estoque)
+            if (estoque != null) {
+                holder.estoque.text = "Estoque no sistema: $estoque"
+                holder.estoque.visibility = View.VISIBLE
+            } else {
+                holder.estoque.visibility = View.GONE
+            }
             holder.status.text = "Toque para marcar o status"
             holder.status.setBackgroundResource(R.drawable.bg_status_falta)
             holder.itemView.setOnClickListener { onClique(item) }

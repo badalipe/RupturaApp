@@ -13,8 +13,15 @@ import java.io.FileOutputStream
  *  novo — o código de busca não muda.
  *
  *  Esquema (gerado por docs/analise/gerar_assets.py):
- *    produtos(codigo TEXT PK, comprador, descricao, ean, busca)
- *    catalogo_info(chave TEXT PK, valor) — versao_data, origem, total
+ *    produtos(codigo TEXT PK, comprador, descricao, ean, busca, estoque)
+ *    catalogo_info(chave TEXT PK, valor) — versao_data, origem, total,
+ *      com_estoque (quantos produtos vieram com quantidade)
+ *
+ *  A coluna `estoque` (v1.0.6) guarda a quantidade no sistema vinda da
+ *  coluna ESTOQUE da planilha semanal; é null quando a planilha não tem
+ *  a coluna ou o produto veio sem quantidade. Bancos antigos (asset
+ *  embutido e importações anteriores) ganham a coluna na abertura, via
+ *  migração — o asset não precisa ser regerado.
  *
  *  A coluna `busca` é a descrição normalizada (Busca.normalizar): a
  *  busca por nome vira LIKE por token sobre ela, sem acento, sem "***"
@@ -25,7 +32,8 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         val codigo: String,
         val comprador: String,
         val descricao: String,
-        val ean: String
+        val ean: String,
+        val estoque: String? = null
     )
 
     fun fechar() {
@@ -56,10 +64,10 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
     }
 
     fun porCodigoExato(codigo: String): Produto? =
-        consultar("SELECT codigo, comprador, descricao, ean FROM produtos WHERE codigo = ? LIMIT 1", arrayOf(codigo)).firstOrNull()
+        consultar("SELECT codigo, comprador, descricao, ean, estoque FROM produtos WHERE codigo = ? LIMIT 1", arrayOf(codigo)).firstOrNull()
 
     fun porEanExato(ean: String): Produto? =
-        consultar("SELECT codigo, comprador, descricao, ean FROM produtos WHERE ean = ? AND ean <> '' LIMIT 1", arrayOf(ean)).firstOrNull()
+        consultar("SELECT codigo, comprador, descricao, ean, estoque FROM produtos WHERE ean = ? AND ean <> '' LIMIT 1", arrayOf(ean)).firstOrNull()
 
     /** Busca por nome com autocompletar (RF02): todos os tokens precisam
      *  aparecer na descrição normalizada, em qualquer ordem. LIKE por
@@ -74,7 +82,7 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         val ordem = "CASE WHEN busca LIKE ? THEN 0 ELSE 1 END, LENGTH(busca), codigo"
         val argsOrdem = args + "%${toks[0]}%"
         return consultar(
-            "SELECT codigo, comprador, descricao, ean FROM produtos WHERE $sel ORDER BY $ordem LIMIT $limite",
+            "SELECT codigo, comprador, descricao, ean, estoque FROM produtos WHERE $sel ORDER BY $ordem LIMIT $limite",
             argsOrdem
         )
     }
@@ -87,7 +95,7 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         porCodigoExato(limpo)?.let { return listOf(it) }
         porEanExato(limpo)?.let { return listOf(it) }
         return consultar(
-            "SELECT codigo, comprador, descricao, ean FROM produtos " +
+            "SELECT codigo, comprador, descricao, ean, estoque FROM produtos " +
                 "WHERE codigo LIKE ? OR ean LIKE ? ORDER BY codigo LIMIT $limite",
             arrayOf("$limpo%", "$limpo%")
         )
@@ -102,7 +110,8 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
                         codigo = c.getString(0),
                         comprador = c.getString(1),
                         descricao = c.getString(2).trim(),
-                        ean = c.getString(3) ?: ""
+                        ean = c.getString(3) ?: "",
+                        estoque = c.getString(4)?.trim()?.ifEmpty { null }
                     )
                 )
             }
@@ -133,7 +142,24 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
                 val db = SQLiteDatabase.openDatabase(
                     arquivo.path, null, SQLiteDatabase.OPEN_READWRITE
                 )
+                migrar(db)
                 return CatalogoDb(db).also { instancia = it }
+            }
+        }
+
+        /** Migração v1.0.6: bancos antigos (asset embutido e catálogos
+         *  importados antes da coluna ESTOQUE existir) ganham a coluna
+         *  `estoque` vazia na primeira abertura. */
+        private fun migrar(db: SQLiteDatabase) {
+            runCatching {
+                val colunas = HashSet<String>()
+                db.rawQuery("PRAGMA table_info(produtos)", null).use { c ->
+                    val idx = c.getColumnIndex("name")
+                    while (c.moveToNext()) colunas.add(c.getString(idx))
+                }
+                if (colunas.isNotEmpty() && "estoque" !in colunas) {
+                    db.execSQL("ALTER TABLE produtos ADD COLUMN estoque TEXT")
+                }
             }
         }
 

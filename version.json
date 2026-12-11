@@ -1,1 +1,1 @@
-{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.5/Ruptura-debug.apk","force":true,"notes":"v1.0.5: botão de baixo não fica mais atrás do menu do Android (insets das barras do sistema aplicados nas 4 telas).","versionCode":6,"versionName":"1.0.5"}
+{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.6/Ruptura-debug.apk","force":true,"notes":"v1.0.6: quantidade em estoque no cartão do item e na busca, lida da coluna ESTOQUE da planilha semanal.","versionCode":7,"versionName":"1.0.6"}

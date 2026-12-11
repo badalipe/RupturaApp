@@ -153,9 +153,15 @@ class AjustesActivity : AppCompatActivity() {
                         CatalogoDb.esquecerInstancia()
                         catalogoDb = CatalogoDb.abrir(this)
                         atualizarInfos()
+                        val estoqueTxt = if (r.comEstoque > 0) {
+                            " · ${r.comEstoque} com estoque"
+                        } else {
+                            " · sem coluna de estoque"
+                        }
                         Toast.makeText(
                             this,
-                            "Catálogo atualizado: ${r.total} produtos (versão ${r.versaoData}).",
+                            "Catálogo atualizado: ${r.total} produtos" +
+                                " (versão ${r.versaoData})$estoqueTxt.",
                             Toast.LENGTH_LONG
                         ).show()
                     }.onFailure { e ->
@@ -180,7 +186,16 @@ class AjustesActivity : AppCompatActivity() {
         val data = meta["versao_data"] ?: "—"
         val total = meta["total"]?.toIntOrNull()?.let { "%,d".format(it) } ?: "—"
         val origem = meta["origem"] ?: "—"
-        txtCatalogoInfo.text = "Catálogo de $data · $total produtos\nOrigem: $origem"
+        // Confirma para o Felipe se a coluna ESTOQUE foi lida na
+        // importação (catálogo antigo/embutido não tem a chave).
+        val comEstoque = meta["com_estoque"]?.toIntOrNull() ?: 0
+        val estoqueLinha = if (comEstoque > 0) {
+            "Estoque no sistema: ${"%,d".format(comEstoque)} produtos com quantidade"
+        } else {
+            "Estoque: esta planilha não tem a coluna ESTOQUE"
+        }
+        txtCatalogoInfo.text =
+            "Catálogo de $data · $total produtos\nOrigem: $origem\n$estoqueLinha"
 
         val qtdRascunho = rascunhoStore.itens().size
         txtRascunhoInfo.text = if (qtdRascunho == 0) "Rascunho vazio."
