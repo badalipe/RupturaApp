@@ -28,7 +28,7 @@ object Lojas {
         "ESTOQUE -2 DIAS",
         "ESTOQUE - 1 DIA",
         "NÃO ATIVO NA LOJA",
-        "AJUSTE DE ESTOQUE",
+        STATUS_AJUSTE_ESTOQUE,
         "ESTOQUE ERRADO",
         "ESTOQUE VIRTUAL/ ACERTO DE ESTOQUE",
         "EXCESSO DE ESTOQUE DE DIAS/ MOVIMENTAR ENTRE LOJA"
@@ -36,4 +36,9 @@ object Lojas {
 
     /** Status do item manual (D5): produto que nem cadastro tem. */
     const val STATUS_NAO_CADASTRADO = "NÃO CADASTRADO"
+
+    /** Único status que pede a quantidade real contada (v1.0.7): ao
+     *  aplicar, o app abre o diálogo do valor real, que vai junto do
+     *  status na planilha gerada. */
+    const val STATUS_AJUSTE_ESTOQUE = "AJUSTE DE ESTOQUE"
 }

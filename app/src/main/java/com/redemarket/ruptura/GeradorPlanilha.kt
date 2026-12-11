@@ -155,7 +155,9 @@ object GeradorPlanilha {
             sb.append(celulaTexto("B$r", 8, item.comprador))
             sb.append(celulaTexto("C$r", 8, item.codigo ?: ""))
             sb.append(celulaTexto("D$r", 9, item.descricao))
-            sb.append(celulaTexto("E$r", 10, item.status ?: ""))
+            // STATUS com o valor real junto quando houver ("AJUSTE DE
+            // ESTOQUE (real: 12)") — sem coluna nova no modelo oficial.
+            sb.append(celulaTexto("E$r", 10, statusParaPlanilha(item)))
             sb.append("</row>")
         }
 

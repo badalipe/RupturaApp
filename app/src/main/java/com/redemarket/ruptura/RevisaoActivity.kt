@@ -125,9 +125,11 @@ class RevisaoActivity : AppCompatActivity() {
     }
 
     private fun marcarStatus(item: ItemRuptura) {
-        Dialogos.mostrarDialogoStatus(this, item, ultimoStatus) { escolhido ->
-            item.status = escolhido
-            ultimoStatus = escolhido
+        // O Dialogos aplica o status (e o valor real, no AJUSTE DE
+        // ESTOQUE) direto no item; aqui só guarda o último usado,
+        // salva o rascunho e atualiza o resumo.
+        Dialogos.mostrarDialogoStatus(this, item, ultimoStatus) { aplicado ->
+            ultimoStatus = aplicado
             rascunhoStore.salvar(lojaAtual, itens)
             (listaSemStatus.adapter as SemStatusAdapter).atualizar(
                 itens.filter { it.status.isNullOrBlank() }
@@ -216,9 +218,9 @@ class RevisaoActivity : AppCompatActivity() {
             holder.descricao.text = item.descricao
             holder.detalhe.text = if (item.manual) "Item manual · sem código interno"
             else "Cód. ${item.codigo} · ${item.comprador}"
-            val estoque = formatarEstoque(item.estoque)
+            val estoque = linhaEstoque(item)
             if (estoque != null) {
-                holder.estoque.text = "Estoque no sistema: $estoque"
+                holder.estoque.text = estoque
                 holder.estoque.visibility = View.VISIBLE
             } else {
                 holder.estoque.visibility = View.GONE

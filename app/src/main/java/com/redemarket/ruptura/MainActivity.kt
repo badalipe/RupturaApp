@@ -320,9 +320,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun marcarStatus(item: ItemRuptura) {
-        Dialogos.mostrarDialogoStatus(this, item, ultimoStatus) { escolhido ->
-            item.status = escolhido
-            ultimoStatus = escolhido
+        // O Dialogos aplica o status (e o valor real, no AJUSTE DE
+        // ESTOQUE) direto no item; aqui só guarda o último usado,
+        // salva o rascunho e redesenha.
+        Dialogos.mostrarDialogoStatus(this, item, ultimoStatus) { aplicado ->
+            ultimoStatus = aplicado
             salvarRascunho()
             atualizarLista()
         }
@@ -485,9 +487,9 @@ class MainActivity : AppCompatActivity() {
                 "Cód. ${item.codigo} · ${item.comprador}" +
                     if (item.ean.isBlank()) " · sem EAN" else " · EAN ${item.ean}"
             }
-            val estoque = formatarEstoque(item.estoque)
+            val estoque = linhaEstoque(item)
             if (estoque != null) {
-                holder.estoque.text = "Estoque no sistema: $estoque"
+                holder.estoque.text = estoque
                 holder.estoque.visibility = View.VISIBLE
             } else {
                 holder.estoque.visibility = View.GONE

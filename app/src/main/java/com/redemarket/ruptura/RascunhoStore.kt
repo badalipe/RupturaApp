@@ -84,6 +84,9 @@ class RascunhoStore(context: Context) {
                         // Rascunho antigo (antes da v1.0.6) não tem "q":
                         // optString devolve "" e o estoque fica null.
                         estoque = o.optString("q").ifEmpty { null },
+                        // Idem para o valor real (antes da v1.0.7): sem
+                        // "r", carrega null.
+                        estoqueReal = o.optString("r").ifEmpty { null },
                         adicionadoEm = o.optLong("t")
                     )
                 )
@@ -107,6 +110,7 @@ class RascunhoStore(context: Context) {
                     put("s", it.status ?: "")
                     put("m", it.manual)
                     put("q", it.estoque ?: "")
+                    put("r", it.estoqueReal ?: "")
                     put("t", it.adicionadoEm)
                 })
             }

@@ -11,8 +11,8 @@ android {
         applicationId "com.redemarket.ruptura"
         minSdk 24
         targetSdk 34
-        versionCode 7
-        versionName "1.0.6"
+        versionCode 8
+        versionName "1.0.7"
     }
     buildFeatures { buildConfig true }
     // Assinatura fixa de debug (mesmo padrão do ComparaPreço): todos os
