@@ -17,6 +17,12 @@ object Lojas {
      *  na tela principal. */
     const val PADRAO = "07-PARATY2"
 
+    /** Único status que pede a quantidade real contada (v1.0.7): ao
+     *  aplicar, o app abre o diálogo do valor real, que vai junto do
+     *  status na planilha gerada. Declarado antes da lista STATUS
+     *  porque a lista o usa no inicializador. */
+    const val STATUS_AJUSTE_ESTOQUE = "AJUSTE DE ESTOQUE"
+
     val STATUS = listOf(
         "PRODUTO ZERADO",
         "ESTOQUE BAIXO",
@@ -36,9 +42,4 @@ object Lojas {
 
     /** Status do item manual (D5): produto que nem cadastro tem. */
     const val STATUS_NAO_CADASTRADO = "NÃO CADASTRADO"
-
-    /** Único status que pede a quantidade real contada (v1.0.7): ao
-     *  aplicar, o app abre o diálogo do valor real, que vai junto do
-     *  status na planilha gerada. */
-    const val STATUS_AJUSTE_ESTOQUE = "AJUSTE DE ESTOQUE"
 }
