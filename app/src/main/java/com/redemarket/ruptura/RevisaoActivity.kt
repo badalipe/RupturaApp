@@ -49,6 +49,7 @@ class RevisaoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_revisao)
+        EdgeToEdge.applyInsetsToContent(this)
 
         rascunhoStore = RascunhoStore(this)
         historicoStore = HistoricoRupturasStore(this)

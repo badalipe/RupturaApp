@@ -1,1 +1,1 @@
-{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.4/Ruptura-debug.apk","force":true,"notes":"v1.0.4: melhoria visual — paleta da rede, busca com lupa e foco, cartões com respiro, botões com ripple, estados vazios com ícone.","versionCode":5,"versionName":"1.0.4"}
+{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.5/Ruptura-debug.apk","force":true,"notes":"v1.0.5: botão de baixo não fica mais atrás do menu do Android (insets das barras do sistema aplicados nas 4 telas).","versionCode":6,"versionName":"1.0.5"}

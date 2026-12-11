@@ -30,6 +30,7 @@ class HistoricoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_historico)
+        EdgeToEdge.applyInsetsToContent(this)
 
         store = HistoricoRupturasStore(this)
         listaHistorico = findViewById(R.id.listaHistorico)

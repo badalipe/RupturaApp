@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_main)
+        EdgeToEdge.applyInsetsToContent(this)
 
         prefs = getSharedPreferences("ruptura_prefs", MODE_PRIVATE)
         catalogoDb = CatalogoDb.abrir(this)

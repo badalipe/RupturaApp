@@ -35,6 +35,7 @@ class AjustesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_ajustes)
+        EdgeToEdge.applyInsetsToContent(this)
 
         catalogoDb = CatalogoDb.abrir(this)
         rascunhoStore = RascunhoStore(this)
