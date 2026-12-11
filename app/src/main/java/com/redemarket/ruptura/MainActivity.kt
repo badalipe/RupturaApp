@@ -65,6 +65,8 @@ class MainActivity : AppCompatActivity() {
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_main)
         EdgeToEdge.applyInsetsToContent(this)
+        findViewById<TextView>(R.id.txtRodape).text =
+            "Desenvolvido por Encarregado Felipe Farizeli · v${BuildConfig.VERSION_NAME}"
 
         prefs = getSharedPreferences("ruptura_prefs", MODE_PRIVATE)
         catalogoDb = CatalogoDb.abrir(this)

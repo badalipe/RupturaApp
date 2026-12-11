@@ -185,4 +185,14 @@
         android:textColor="@color/texto_primario"
         android:textSize="17sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtRodape"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="Desenvolvido por Encarregado Felipe Farizeli"
+        android:textColor="@color/texto_fraco"
+        android:textSize="12sp" />
 </LinearLayout>
