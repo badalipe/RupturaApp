@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0F1F"
+    android:background="@color/fundo_app"
     android:orientation="vertical"
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Histórico de rupturas"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/texto_primario"
         android:textSize="22sp"
         android:textStyle="bold" />
 
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="Toque para compartilhar de novo. Segure para apagar."
-        android:textColor="#9AA4BF"
+        android:textColor="@color/texto_secundario"
         android:textSize="14sp" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -38,9 +38,11 @@
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
         android:layout_weight="1"
+        android:drawableTop="@drawable/ic_vazio_lista"
+        android:drawablePadding="16dp"
         android:gravity="center"
         android:text="Nenhuma planilha gerada ainda."
-        android:textColor="#7C86A8"
+        android:textColor="@color/texto_fraco"
         android:textSize="15sp" />
 
     <Button
@@ -51,6 +53,6 @@
         android:background="@drawable/bg_chip"
         android:text="Voltar"
         android:textAllCaps="false"
-        android:textColor="#C7D2FE"
+        android:textColor="@color/texto_destaque"
         android:textSize="15sp" />
 </LinearLayout>

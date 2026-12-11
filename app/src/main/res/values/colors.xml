@@ -1,4 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0A0F1F</color>
+
+    <!-- Fundo escuro do app (decisão do Felipe, igual ao ComparaPreço).
+         Nenhuma tela usa fundo claro. -->
+    <color name="fundo_app">#0A0F1F</color>
+
+    <!-- Cores da rede (modelo da planilha): azul, laranja e cinza. -->
+    <color name="azul_rede">#0084D1</color>
+    <color name="azul_rede_escuro">#006BA8</color>
+    <color name="azul_claro">#60A5FA</color>
+    <color name="laranja_rede">#FF950E</color>
+    <color name="cinza_rede">#808080</color>
+
+    <!-- Textos no escuro. -->
+    <color name="texto_primario">#FFFFFF</color>
+    <color name="texto_secundario">#9AA4BF</color>
+    <color name="texto_fraco">#7C86A8</color>
+    <color name="texto_destaque">#C7D2FE</color>
+    <color name="texto_secao">#8FA3FF</color>
+
+    <!-- Cartões e campos. -->
+    <color name="card_fundo">#A6172038</color>
+    <color name="card_borda">#38FFFFFF</color>
+    <color name="input_fundo">#CC171D36</color>
+    <color name="input_borda">#2E3A66</color>
+    <color name="input_borda_foco">#0084D1</color>
+
+    <!-- Ações: gerar (verde), escanear (azul da rede → teal). -->
+    <color name="verde_gerar">#15803D</color>
+    <color name="verde_gerar_borda">#4ADE80</color>
+    <color name="verde_claro">#4ADE80</color>
+    <color name="verde_ok_fundo">#14532D</color>
+    <color name="scan_fim">#0E7490</color>
+
+    <!-- Alertas: sem status (âmbar) e avisos. -->
+    <color name="alerta_fundo">#78350F</color>
+    <color name="alerta_borda">#FBBF24</color>
+    <color name="alerta_texto">#FBBF24</color>
+
+    <!-- Ícone de estado vazio. -->
+    <color name="icone_vazio">#3D4A73</color>
 </resources>

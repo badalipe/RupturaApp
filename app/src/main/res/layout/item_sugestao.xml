@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Linha de sugestão do autocompletar. A margem inferior separa os
+     cartões na lista (não há ItemDecoration no RecyclerView). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_card_normal"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/txtDescricao"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Descrição"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
+        android:textColor="@color/texto_primario"
+        android:textSize="16sp"
         android:textStyle="bold" />
 
     <TextView
@@ -21,6 +24,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:text="Cód. 0 · COMPRADOR · EAN —"
-        android:textColor="#9AA4BF"
+        android:textColor="@color/texto_secundario"
         android:textSize="13sp" />
 </LinearLayout>

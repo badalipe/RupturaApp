@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Linha do histórico. A margem inferior separa os cartões na lista
+     (não há ItemDecoration no RecyclerView). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_card_normal"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/txtTitulo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="10/12/2026 · 07-PARATY2 · 12 itens"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/texto_primario"
         android:textSize="15sp"
         android:textStyle="bold" />
 
@@ -21,6 +24,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:text="RUPTURA_07-PARATY2_2026-12-10.xlsx"
-        android:textColor="#9AA4BF"
+        android:textColor="@color/texto_secundario"
         android:textSize="13sp" />
 </LinearLayout>

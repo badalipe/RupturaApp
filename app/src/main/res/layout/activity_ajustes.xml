@@ -2,24 +2,24 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0F1F"
+    android:background="@color/fundo_app"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:paddingTop="16dp"
-        android:paddingBottom="32dp">
+        android:paddingBottom="24dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ajustes"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textColor="@color/texto_primario"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
@@ -28,15 +28,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Versão -"
-            android:textColor="#9AA4BF"
+            android:textColor="@color/texto_secundario"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.03"
             android:text="Loja padrão deste aparelho"
-            android:textColor="#8FA3FF"
+            android:textColor="@color/texto_secao"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -45,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="A loja que já vem selecionada ao abrir o app. Dá para trocar na tela principal a qualquer momento."
-            android:textColor="#9AA4BF"
+            android:textColor="@color/texto_secundario"
             android:textSize="13sp" />
 
         <Spinner
@@ -60,9 +61,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.03"
             android:text="Catálogo de produtos"
-            android:textColor="#8FA3FF"
+            android:textColor="@color/texto_secao"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -79,7 +81,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Catálogo —"
-                android:textColor="#C7D2FE"
+                android:textColor="@color/texto_destaque"
                 android:textSize="14sp" />
 
             <Button
@@ -90,7 +92,7 @@
                 android:background="@drawable/bg_btn_scan"
                 android:text="Importar catálogo novo (.ods)"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/texto_primario"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -99,16 +101,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Escolha o arquivo .ods novo que a direção enviar. O catálogo antigo é substituído e a data da versão muda na tela principal."
-                android:textColor="#9AA4BF"
+                android:textColor="@color/texto_secundario"
                 android:textSize="13sp" />
         </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.03"
             android:text="Dados no aparelho"
-            android:textColor="#8FA3FF"
+            android:textColor="@color/texto_secao"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -125,7 +128,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Rascunho vazio."
-                android:textColor="#C7D2FE"
+                android:textColor="@color/texto_destaque"
                 android:textSize="14sp" />
 
             <Button
@@ -136,7 +139,7 @@
                 android:background="@drawable/bg_chip"
                 android:text="Limpar rascunho atual"
                 android:textAllCaps="false"
-                android:textColor="#C7D2FE"
+                android:textColor="@color/texto_destaque"
                 android:textSize="15sp" />
 
             <TextView
@@ -145,7 +148,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="Histórico vazio."
-                android:textColor="#C7D2FE"
+                android:textColor="@color/texto_destaque"
                 android:textSize="14sp" />
 
             <Button
@@ -156,7 +159,7 @@
                 android:background="@drawable/bg_chip"
                 android:text="Limpar histórico e arquivos"
                 android:textAllCaps="false"
-                android:textColor="#C7D2FE"
+                android:textColor="@color/texto_destaque"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -164,11 +167,11 @@
             android:id="@+id/btnVerificarAtualizacao"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/bg_btn_scan"
             android:text="Verificar atualização do app"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/texto_primario"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -180,7 +183,7 @@
             android:background="@drawable/bg_chip"
             android:text="Voltar"
             android:textAllCaps="false"
-            android:textColor="#C7D2FE"
+            android:textColor="@color/texto_destaque"
             android:textSize="15sp" />
     </LinearLayout>
 </ScrollView>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Chip de status já marcado: verde escuro, texto branco. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#FF14532D" />
+    <solid android:color="@color/verde_ok_fundo" />
     <corners android:radius="12dp" />
-    <stroke android:width="1dp" android:color="#FF4ADE80" />
+    <stroke android:width="1dp" android:color="@color/verde_gerar_borda" />
 </shape>
