@@ -92,6 +92,7 @@ RupturaApp/
   simulados em Python com os dados reais do catálogo (ver
   `docs/analise/sim_testes.py`).
 - O `version.json` e o `UpdateChecker` apontam para o repositório
-  `badalipe/RupturaApp`, que ainda não existe: enquanto não existir, a
-  verificação de atualização devolve null e o app abre normalmente.
+  `badalipe/RupturaApp`, criado em 2026-12-10: enquanto a release v1.0
+  não existir, a verificação de atualização devolve null e o app abre
+  normalmente.
 - Nenhuma senha ou segredo no código (o app não tem login na v1).
