@@ -222,11 +222,11 @@ object GeradorPlanilha {
         FileOutputStream(destino).use { fos ->
             ZipOutputStream(fos).use { zip ->
                 val mime = entradas.getValue("mimetype")
-                val crc = CRC32().apply { update(mime) }
+                val crc32 = CRC32().apply { update(mime) }
                 val eMime = ZipEntry("mimetype").apply {
                     method = ZipEntry.STORED
                     size = mime.size.toLong()
-                    crc = crc.value
+                    crc = crc32.value
                 }
                 zip.putNextEntry(eMime)
                 zip.write(mime)

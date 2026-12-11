@@ -194,7 +194,7 @@ object ImportadorCatalogo {
         val last = try {
             context.contentResolver.query(uri, null, null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
-                    val idx = c.getColumnIndex(android.provider.OpenableColumns.LAST_MODIFIED)
+                    val idx = c.getColumnIndex(android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED)
                     if (idx >= 0) c.getLong(idx) else 0L
                 } else 0L
             } ?: 0L
