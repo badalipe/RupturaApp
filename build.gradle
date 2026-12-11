@@ -8,11 +8,4 @@ buildscript {
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'
     }
 }
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
 task clean(type: Delete) { delete rootProject.buildDir }
-include ':app'
