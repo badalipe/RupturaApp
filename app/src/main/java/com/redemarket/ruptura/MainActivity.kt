@@ -62,6 +62,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Registro de uso para o painel do Felipe: thread de fundo,
+        // no máximo a cada 6 horas, falha silenciosa (RegistroUso).
+        RegistroUso.registrar(this)
         EdgeToEdge.configure(this)
         setContentView(R.layout.activity_main)
         EdgeToEdge.applyInsetsToContent(this)
