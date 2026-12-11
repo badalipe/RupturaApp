@@ -1,0 +1,37 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Aceitar licenças do Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Compilar
+        run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ruptura-debug
+          path: app/build/outputs/apk/debug/*.apk
+      # Publicar release: ao criar uma tag v1.0, v1.1... o APK vai para
+      # Releases com nome fixo — é de lá que o app baixa a atualização.
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Ruptura-debug.apk
+          gh release create "${GITHUB_REF_NAME}" Ruptura-debug.apk \
+            --title "Ruptura ${GITHUB_REF_NAME}" \
+            --notes "APK com atualização forçada." || gh release upload "${GITHUB_REF_NAME}" Ruptura-debug.apk --clobber
