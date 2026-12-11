@@ -139,7 +139,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="RUPTURA_.ods"
+                android:text="RUPTURA_.xlsx"
                 android:textColor="#C7D2FE"
                 android:textSize="14sp" />
 

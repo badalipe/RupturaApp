@@ -15,7 +15,7 @@ object Compartilhar {
             context, "${context.applicationContext.packageName}.fileprovider", arquivo
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/vnd.oasis.opendocument.spreadsheet"
+            type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, arquivo.name)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

@@ -7,7 +7,7 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /** Histórico das rupturas geradas (RF14): metadados no SharedPreferences,
- *  arquivos .ods em files/ruptura/. Permite reenviar sem refazer a ronda. */
+ *  arquivos .xlsx em files/ruptura/. Permite reenviar sem refazer a ronda. */
 class HistoricoRupturasStore(context: Context) {
     private val ctx = context.applicationContext
     private val prefs = ctx.getSharedPreferences("historico_rupturas", Context.MODE_PRIVATE)
@@ -37,7 +37,7 @@ class HistoricoRupturasStore(context: Context) {
         escritor.execute { salvarNoDisco(retrato) }
     }
 
-    /** Remove o registro e o arquivo .ods correspondente. */
+    /** Remove o registro e o arquivo .xlsx correspondente. */
     fun remover(id: String) {
         val alvo: RupturaGerada?
         synchronized(lock) {

@@ -24,7 +24,7 @@ data class ItemRuptura(
         else "C:" + (codigo ?: "")
 }
 
-/** Uma ruptura já gerada (Histórico): só os metadados — o arquivo .ods
+/** Uma ruptura já gerada (Histórico): só os metadados — o arquivo .xlsx
  *  mora em files/ruptura/ com o nome padronizado. */
 data class RupturaGerada(
     val id: String,

@@ -117,7 +117,7 @@ class AjustesActivity : AppCompatActivity() {
             }
             AlertDialog.Builder(this)
                 .setTitle("Limpar histórico e arquivos?")
-                .setMessage("Apaga os $qtd registros do histórico e os arquivos .ods gerados. O rascunho em andamento não é apagado.")
+                .setMessage("Apaga os $qtd registros do histórico e os arquivos .xlsx gerados. O rascunho em andamento não é apagado.")
                 .setPositiveButton("Limpar") { _, _ ->
                     historicoStore.limpar()
                     atualizarInfos()
