@@ -345,18 +345,61 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Seletor de loja no visual do app (diálogo escuro, código + nome
+     *  por linha, loja atual destacada). Ao tocar, troca a loja, salva
+     *  o rascunho, atualiza o topo e fecha — igual ao seletor antigo. */
     private fun mostrarSeletorLoja() {
-        val atual = Lojas.TODAS.indexOf(lojaAtual).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle("Loja desta ruptura")
-            .setSingleChoiceItems(Lojas.TODAS.toTypedArray(), atual) { dialog, qual ->
-                lojaAtual = Lojas.TODAS[qual]
-                salvarRascunho()
-                atualizarTopo()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        val vista = layoutInflater.inflate(R.layout.dialog_seletor_loja, null)
+        val lista = vista.findViewById<RecyclerView>(R.id.listaLojas)
+        val btnCancelar = vista.findViewById<TextView>(R.id.btnCancelarSeletor)
+        val dialogo = AlertDialog.Builder(this)
+            .setView(vista)
+            .create()
+        lista.layoutManager = LinearLayoutManager(this)
+        lista.adapter = LojaAdapter(Lojas.TODAS, lojaAtual) { escolhida ->
+            lojaAtual = escolhida
+            salvarRascunho()
+            atualizarTopo()
+            dialogo.dismiss()
+        }
+        btnCancelar.setOnClickListener { dialogo.dismiss() }
+        dialogo.show()
+        dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
+
+    private class LojaAdapter(
+        private val lojas: List<String>,
+        private val atual: String,
+        private val onEscolha: (String) -> Unit
+    ) : RecyclerView.Adapter<LojaAdapter.VH>() {
+
+        class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val txtCodigo: TextView = v.findViewById(R.id.txtCodigoLoja)
+            val txtNome: TextView = v.findViewById(R.id.txtNomeLoja)
+            val txtCheck: TextView = v.findViewById(R.id.txtCheckLoja)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+            val v = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_loja, parent, false)
+            return VH(v)
+        }
+
+        override fun onBindViewHolder(h: VH, pos: Int) {
+            // Divide no primeiro "-": "02" + "M-RIBEIRA", "07" + "PARATY2".
+            val loja = lojas[pos]
+            val partes = loja.split("-", limit = 2)
+            h.txtCodigo.text = partes.getOrNull(0) ?: loja
+            h.txtNome.text = partes.getOrNull(1) ?: ""
+            val selecionada = loja == atual
+            h.txtCheck.visibility = if (selecionada) View.VISIBLE else View.INVISIBLE
+            h.itemView.setBackgroundResource(
+                if (selecionada) R.drawable.bg_loja_selecionada else R.drawable.bg_card_normal
+            )
+            h.itemView.setOnClickListener { onEscolha(loja) }
+        }
+
+        override fun getItemCount() = lojas.size
     }
 
     // ---------- Adaptadores ----------

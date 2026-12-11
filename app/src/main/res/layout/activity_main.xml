@@ -17,12 +17,16 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- O chip da loja é wrap_content + maxLines=1: ele sempre mostra
+             "Loja XX-NOME" inteiro numa linha só. Quem encolhe (com
+             reticências) é o texto do catálogo, nunca o chip. -->
         <TextView
             android:id="@+id/txtLoja"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:background="@drawable/bg_chip"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:paddingTop="8dp"
@@ -34,9 +38,12 @@
 
         <TextView
             android:id="@+id/txtCatalogo"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="Catálogo —"
             android:textColor="#9AA4BF"
             android:textSize="12sp" />
