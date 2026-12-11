@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import java.io.File
 import java.util.concurrent.Executors
 
 /** Tela 1 (Busca) + Tela 2 (Lista da ruptura).
@@ -55,6 +56,9 @@ class MainActivity : AppCompatActivity() {
     private val buscaHandler = Handler(Looper.getMainLooper())
     private var buscaPendente: Runnable? = null
     private var ultimaBusca = ""
+    // Data de modificação do arquivo do catálogo na última abertura do
+    // banco — o onResume só reabre o banco quando ela muda (importação).
+    private var ultimaModificacaoCatalogo: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,6 +67,7 @@ class MainActivity : AppCompatActivity() {
 
         prefs = getSharedPreferences("ruptura_prefs", MODE_PRIVATE)
         catalogoDb = CatalogoDb.abrir(this)
+        ultimaModificacaoCatalogo = File(filesDir, "catalogo.db").lastModified()
         rascunhoStore = RascunhoStore(this)
 
         txtLoja = findViewById(R.id.txtLoja)
@@ -148,8 +153,17 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Ajustes pode ter trocado a loja padrão, importado catálogo novo
         // ou limpado o rascunho — recarrega tudo do disco.
-        CatalogoDb.esquecerInstancia()
-        catalogoDb = CatalogoDb.abrir(this)
+        // O banco só é reaberto se o arquivo mudou (importação): reabrir
+        // sempre aqui é perigoso, porque onActivityResult roda ANTES de
+        // onResume — a busca do scanner rodaria com o banco fechado e a
+        // exceção, engolida pelo runCatching do lookup, viraria um falso
+        // "não está no catálogo".
+        val arquivoCatalogo = File(filesDir, "catalogo.db")
+        if (arquivoCatalogo.lastModified() != ultimaModificacaoCatalogo) {
+            CatalogoDb.esquecerInstancia()
+            catalogoDb = CatalogoDb.abrir(this)
+            ultimaModificacaoCatalogo = arquivoCatalogo.lastModified()
+        }
         rascunhoStore.recarregar()
         carregarRascunho()
         atualizarTopo()
@@ -168,23 +182,22 @@ class MainActivity : AppCompatActivity() {
             val codigo = data?.getStringExtra("codigo")?.trim().orEmpty()
             if (codigo.isEmpty()) return
             // RF04: escaneou, o produto entra direto na lista.
-            pool.execute {
-                val produto = catalogoDb.porCodigo(codigo)
-                runOnUiThread {
-                    if (produto != null) {
-                        adicionarProduto(produto)
-                        Toast.makeText(
-                            this, "Adicionado: ${produto.descricao.trim()}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        Toast.makeText(
-                            this,
-                            "Código $codigo não está no catálogo — use \"Produto não cadastrado\".",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+            // Síncrono de propósito: é uma única consulta indexada e
+            // rápida, e nenhuma reabertura de banco no onResume (que vem
+            // logo depois) pode interferir nela.
+            val produto = catalogoDb.porCodigo(codigo)
+            if (produto != null) {
+                adicionarProduto(produto)
+                Toast.makeText(
+                    this, "Adicionado: ${produto.descricao.trim()}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Código $codigo não está no catálogo — use \"Produto não cadastrado\".",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }

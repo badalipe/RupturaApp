@@ -1,1 +1,1 @@
-{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.1/Ruptura-debug.apk","force":true,"notes":"v1.0.1: chip da loja sem quebra e seletor de loja redesenhado.","versionCode":2,"versionName":"1.0.1"}
+{"apkUrl":"https://github.com/badalipe/RupturaApp/releases/download/v1.0.2/Ruptura-debug.apk","force":true,"notes":"v1.0.2: chip da loja sem quebra, seletor de loja redesenhado e scanner corrigido (banco fechado no onResume).","versionCode":3,"versionName":"1.0.2"}
