@@ -55,12 +55,15 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         mapa
     }.getOrDefault(emptyMap())
 
-    /** Busca por código exato (interno primeiro, depois EAN). */
+    /** Busca por código exato (interno primeiro, depois EAN; sem achar,
+     *  tenta a variante com/sem zero à esquerda do EAN). */
     fun porCodigo(codigo: String): Produto? {
         val limpo = codigo.trim()
         if (limpo.isEmpty()) return null
         porCodigoExato(limpo)?.let { return it }
-        return porEanExato(limpo)
+        porEanExato(limpo)?.let { return it }
+        val variante = varianteZeroEsquerda(limpo) ?: return null
+        return porEanExato(variante)
     }
 
     fun porCodigoExato(codigo: String): Produto? =
@@ -87,18 +90,38 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         )
     }
 
-    /** Busca por código digitado (RF03): exato primeiro; sem exato,
-     *  prefixo no código interno e depois no EAN. */
+    /** Busca por código digitado (RF03): exato primeiro (interno, EAN e
+     *  variante com/sem zero à esquerda do EAN); sem exato, prefixo no
+     *  código interno e depois no EAN. */
     fun buscarPorCodigoDigitado(termo: String, limite: Int = 25): List<Produto> {
         val limpo = termo.trim()
         if (limpo.isEmpty()) return emptyList()
         porCodigoExato(limpo)?.let { return listOf(it) }
         porEanExato(limpo)?.let { return listOf(it) }
+        varianteZeroEsquerda(limpo)?.let { variante ->
+            porEanExato(variante)?.let { return listOf(it) }
+        }
         return consultar(
             "SELECT codigo, comprador, descricao, ean, estoque FROM produtos " +
                 "WHERE codigo LIKE ? OR ean LIKE ? ORDER BY codigo LIMIT $limite",
             arrayOf("$limpo%", "$limpo%")
         )
+    }
+
+    /** Variante com/sem zero à esquerda de um código de barras (v1.0.9,
+     *  mesmo desenho do ComparaPreco v2.30): o código impresso pode ter
+     *  13 dígitos começando com zero e o catálogo guardar 12 (ou o
+     *  contrário, se uma planilha preservar o zero). 12 dígitos → tenta
+     *  também "0"+código; 13 começando com "0" → tenta também sem o
+     *  zero. Qualquer outro tamanho (código interno curto, EAN-8, texto)
+     *  não tem variante. */
+    private fun varianteZeroEsquerda(codigo: String): String? {
+        if (codigo.isEmpty() || !codigo.all { it.isDigit() }) return null
+        return when {
+            codigo.length == 12 -> "0$codigo"
+            codigo.length == 13 && codigo.startsWith("0") -> codigo.substring(1)
+            else -> null
+        }
     }
 
     private fun consultar(sql: String, args: Array<String>): List<Produto> = runCatching {
