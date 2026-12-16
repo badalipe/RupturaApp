@@ -153,6 +153,10 @@ class MainActivity : AppCompatActivity() {
         atualizarTopo()
         atualizarLista()
         Atualizador.verificar(this)
+        // Fonte direta de estoque (v1.0.10): baixa em segundo plano
+        // sem travar a tela; se aplicar estoque novo, o topo reflete.
+        // Itens já no rascunho mantêm a quantidade de quando entraram.
+        EstoqueRemoto.verificar(this) { atualizarTopo() }
     }
 
     override fun onResume() {

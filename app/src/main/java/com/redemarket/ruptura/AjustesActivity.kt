@@ -76,6 +76,9 @@ class AjustesActivity : AppCompatActivity() {
         }
 
         atualizarInfos()
+        // Fonte direta (v1.0.10): confere estoque novo também aqui,
+        // para a linha do estoque refletir sem sair da tela.
+        EstoqueRemoto.verificar(this) { atualizarInfos() }
 
         findViewById<Button>(R.id.btnImportarCatalogo).setOnClickListener {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -189,10 +192,19 @@ class AjustesActivity : AppCompatActivity() {
         // Confirma para o Felipe se a coluna ESTOQUE foi lida na
         // importação (catálogo antigo/embutido não tem a chave).
         val comEstoque = meta["com_estoque"]?.toIntOrNull() ?: 0
-        val estoqueLinha = if (comEstoque > 0) {
-            "Estoque no sistema: ${"%,d".format(comEstoque)} produtos com quantidade"
-        } else {
-            "Estoque: esta planilha não tem a coluna ESTOQUE"
+        val estoqueData = EstoqueRemoto.formatarData(meta["estoque_atualizado_em"])
+        val estoqueOrigem = when (meta["estoque_origem"]) {
+            "automatico" -> " (automático)"
+            "manual" -> " (planilha importada)"
+            else -> ""
+        }
+        val estoqueLinha = when {
+            comEstoque > 0 && estoqueData != null ->
+                "Estoque atualizado em $estoqueData$estoqueOrigem · " +
+                    "${"%,d".format(comEstoque)} produtos com quantidade"
+            comEstoque > 0 ->
+                "Estoque no sistema: ${"%,d".format(comEstoque)} produtos com quantidade"
+            else -> "Estoque: aguardando a primeira lista automática"
         }
         txtCatalogoInfo.text =
             "Catálogo de $data · $total produtos\nOrigem: $origem\n$estoqueLinha"

@@ -83,12 +83,22 @@ object ImportadorCatalogo {
                 val info = db.compileStatement(
                     "INSERT INTO catalogo_info VALUES (?,?)"
                 )
-                listOf(
+                val comEstoque = produtos.count { it.estoque != null }
+                val metadados = mutableListOf(
                     "versao_data" to versaoData,
                     "origem" to origem,
                     "total" to produtos.size.toString(),
-                    "com_estoque" to produtos.count { it.estoque != null }.toString()
-                ).forEach { (k, v) ->
+                    "com_estoque" to comEstoque.toString()
+                )
+                // Fonte direta (v1.0.10): a importação manual marca a
+                // data do estoque para a lista automática mais velha
+                // não sobrescrever. Sem coluna de estoque, nenhuma
+                // marca — a fonte direta pode preencher depois.
+                if (comEstoque > 0) {
+                    metadados += "estoque_atualizado_em" to versaoData
+                    metadados += "estoque_origem" to "manual"
+                }
+                metadados.forEach { (k, v) ->
                     info.bindString(1, k)
                     info.bindString(2, v)
                     info.executeInsert()

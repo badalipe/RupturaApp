@@ -40,6 +40,52 @@ class CatalogoDb private constructor(private val db: SQLiteDatabase) {
         runCatching { db.close() }
     }
 
+    /** Aplica a lista de estoque da fonte direta (v1.0.10) numa
+     *  transação só: zera o estoque de todo mundo e grava as
+     *  quantidades novas — produto fora da lista fica sem estoque,
+     *  não mantém quantidade velha. Atualiza os metadados
+     *  (estoque_atualizado_em/estoque_origem/com_estoque) que os
+     *  Ajustes exibem e que a comparação de datas usa. Devolve
+     *  quantos produtos do catálogo receberam quantidade (código da
+     *  lista que não existe no catálogo é ignorado). */
+    fun aplicarEstoque(
+        quantidades: Map<String, String>,
+        atualizadoEm: String,
+        origem: String
+    ): Int = runCatching {
+        var aplicados = 0
+        db.beginTransaction()
+        try {
+            db.execSQL("UPDATE produtos SET estoque = NULL")
+            val stmt = db.compileStatement(
+                "UPDATE produtos SET estoque = ? WHERE codigo = ?"
+            )
+            quantidades.forEach { (codigo, qtd) ->
+                stmt.bindString(1, qtd)
+                stmt.bindString(2, codigo)
+                aplicados += stmt.executeUpdateDelete()
+                stmt.clearBindings()
+            }
+            val info = db.compileStatement(
+                "INSERT OR REPLACE INTO catalogo_info VALUES (?,?)"
+            )
+            listOf(
+                "estoque_atualizado_em" to atualizadoEm,
+                "estoque_origem" to origem,
+                "com_estoque" to aplicados.toString()
+            ).forEach { (k, v) ->
+                info.bindString(1, k)
+                info.bindString(2, v)
+                info.executeInsert()
+                info.clearBindings()
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        aplicados
+    }.getOrDefault(0)
+
     fun total(): Int = runCatching {
         db.rawQuery("SELECT COUNT(*) FROM produtos", null).use {
             if (it.moveToFirst()) it.getInt(0) else 0
